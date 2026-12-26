@@ -1,8 +1,6 @@
 name: build-unsigned-ipa
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +8,20 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            deployment: ""
+            tag: macos26
+          - runner: macos-15
+            deployment: "18.0"
+            tag: macos15
+    runs-on: ${{ matrix.runner }}
+    env:
+      DEPLOY_ARG: ${{ matrix.deployment }}
+      TAG: ${{ matrix.tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,10 +36,14 @@ jobs:
       - name: Build Terminus (unsigned, arm64e)
         run: |
           set -euo pipefail
+          EXTRA=()
+          if [ -n "${DEPLOY_ARG:-}" ]; then EXTRA+=("IPHONEOS_DEPLOYMENT_TARGET=${DEPLOY_ARG}"); fi
+          echo "extra overrides: ${EXTRA[*]:-none}"
           xcodebuild -project Terminus.xcodeproj -target Terminus \
             -configuration Release -sdk iphoneos \
             ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            "${EXTRA[@]}" \
             CONFIGURATION_BUILD_DIR="$PWD/out" \
             build | tail -60
           find out -maxdepth 2 -name '*.app' -print
@@ -40,22 +55,22 @@ jobs:
           test -n "$APP"
           install -m 644 resources/read_s10_template.hwx resources/zero_s10_template.hwx "$APP/"
           ls -l "$APP"/*.hwx
-          plutil -p "$APP/Info.plist" | head -20
+          plutil -p "$APP/Info.plist" | head -25
           echo "APP=$APP" >> "$GITHUB_ENV"
 
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          rm -rf Payload Terminus-unsigned.ipa
+          rm -rf Payload "Terminus-unsigned-${TAG}.ipa"
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qry Terminus-unsigned-iphone18,3-24A446.ipa Payload
-          ls -l Terminus-unsigned-iphone18,3-24A446.ipa
-          unzip -l Terminus-unsigned-iphone18,3-24A446.ipa | head -30
+          zip -qry "Terminus-unsigned-${TAG}.ipa" Payload
+          ls -l "Terminus-unsigned-${TAG}.ipa"
+          unzip -l "Terminus-unsigned-${TAG}.ipa" | head -30
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: terminus-unsigned-iphone18,3-24A446
-          path: Terminus-unsigned-iphone18,3-24A446.ipa
+          name: terminus-unsigned-ipa-${{ matrix.tag }}
+          path: Terminus-unsigned-${{ matrix.tag }}.ipa
           retention-days: 30
