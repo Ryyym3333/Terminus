@@ -15,9 +15,9 @@ jobs:
           - runner: macos-26
             deployment: ""
             tag: macos26
-          - runner: macos-15
-            deployment: "18.0"
-            tag: macos15
+          - runner: macos-26-intel
+            deployment: ""
+            tag: macos26intel
     runs-on: ${{ matrix.runner }}
     env:
       DEPLOY_ARG: ${{ matrix.deployment }}
