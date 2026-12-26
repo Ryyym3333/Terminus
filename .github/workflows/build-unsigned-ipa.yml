@@ -1,0 +1,61 @@
+name: build-unsigned-ipa
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build Terminus (unsigned, arm64e)
+        run: |
+          set -euo pipefail
+          xcodebuild -project Terminus.xcodeproj -target Terminus \
+            -configuration Release -sdk iphoneos \
+            ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/out" \
+            build | tail -60
+          find out -maxdepth 2 -name '*.app' -print
+
+      - name: Add A19 (subtype 10) ANE carriers
+        run: |
+          set -euo pipefail
+          APP=$(find out -maxdepth 2 -name 'Terminus.app' -type d | head -1)
+          test -n "$APP"
+          install -m 644 resources/read_s10_template.hwx resources/zero_s10_template.hwx "$APP/"
+          ls -l "$APP"/*.hwx
+          plutil -p "$APP/Info.plist" | head -20
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf Payload Terminus-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Terminus-unsigned-iphone18,3-24A446.ipa Payload
+          ls -l Terminus-unsigned-iphone18,3-24A446.ipa
+          unzip -l Terminus-unsigned-iphone18,3-24A446.ipa | head -30
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminus-unsigned-iphone18,3-24A446
+          path: Terminus-unsigned-iphone18,3-24A446.ipa
+          retention-days: 30

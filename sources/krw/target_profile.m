@@ -526,6 +526,72 @@ static const KRWTargetProfile kProfiles[] = {
             "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
     },
+    {
+        // iPhone 17 (A19) on 27.0.1.  DERIVED STATICALLY by c22dev/OffsetFinder2
+        // from the exact 24A446 kernelcache.release.v57 (IPSW match), 2026-12-26.
+        // NOT HARDWARE VALIDATED: hwxCPUSubtype 10 has no proven ANE carrier.
+        // read_s10/zero_s10 are generated compiles; write/exact stay subtype-7
+        // carriers and are retargeted to 10 at load.  If ANE refuses the models,
+        // krw_init must fail closed here -- treat any success as unproven until
+        // the on-device proof (read + write/restore + 128 reads) passes twice.
+        .identifier = "iphone18,3-24A446",
+        .machine = "iPhone18,3",
+        .build = "24A446",
+        .capabilities = KRWCapabilityBootKCRead |
+            KRWCapabilityBootKCWrite |
+            KRWCapabilityUnalignedBufferIO |
+            KRWCapabilityExactRelayRestore |
+            KRWCapabilityArbitraryMappedRead |
+            KRWCapabilityArbitraryMappedWrite |
+            KRWCapabilityCrossQwordIO |
+            KRWCapabilityCrossPageIO |
+            KRWCapabilityNeighborPreserving |
+            KRWCapabilityNoTargetZero |
+            KRWCapabilityPersistentLifecycle,
+        .staticKernelBase = 0xfffffe000700c000ULL,
+        .imageSize = 0x49b8000ULL,
+        .traceRingBase = 0xfffffe000b980ee0ULL,
+        .traceRingCounter = 0xfffffe000b998ee0ULL,
+        .scratchBase = 0xfffffe000b995ee0ULL,
+        .scratchSize = 0x3000ULL,
+        .textExecBase = 0xfffffe000ab44000ULL,
+        .textExecProbeSize = 0x100000ULL,
+        .hostVMInfo64ControlBase = 0xfffffe000b714128ULL,
+        .hostVMInfo64DataBase = 0xfffffe000b815030ULL,
+        .hostVMInfo64Size = 0x1a0,
+        .bulkReadControlBase = 0xfffffe000b714218ULL,
+        .bulkReadDataBase = 0xfffffe000b8152ccULL,
+        .bulkReadFlavor = 3,
+        .bulkReadCount = 4,
+        .bulkReadAckControlBase = 0xfffffe000b714150ULL,
+        .bulkReadAckDataBase = 0xfffffe000b8151d0ULL,
+        .bulkReadAckFlavor = 5,
+        .bulkReadAckCount = 12,
+        .readPostObjectLinkOffset = 0x2710,
+        .readSinkLowPlane = 237,
+        .readSinkHighPlane = 238,
+        .hwxCPUSubtype = 10,
+        .readTemplate = "read_s10_template",
+        .readTemplateSize = 65536,
+        .readTemplateSHA256 =
+            "de8938698eaa106637d8082fb6c2e120b5ebad855eec26caf56160d721c0eb7c",
+        .writeTemplate = "write_max_template",
+        .writeTemplateSize = 81920,
+        .writeTemplateSHA256 =
+            "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+        .writeLowPlane = 93,
+        .writeHighPlane = 94,
+        .exactBindVectorOffset = 0x160,
+        .exactWriteTemplate = "write_exact6_template",
+        .exactWriteTemplateSize = 81920,
+        .exactWriteTemplateSHA256 =
+            "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+        .zeroTemplate = "zero_s10_template",
+        .zeroTemplateSize = 65536,
+        .zeroTemplateSHA256 =
+            "28d98dcf58375515988aa6e2bc721af5a4713a29507e1abfa4ad4bdb532ad2fd",
+        .zeroMapCount = 1,
+    },
 };
 
 const KRWTargetProfile *KRWTargetProfileFind(NSString *machine,
